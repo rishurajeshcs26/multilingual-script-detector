@@ -81,3 +81,5 @@ Open `reports/interactive_dashboard.html` directly in any web browser (no server
 | `14f282c` | `rishurajeshcs26` | 2026-11-29 | `feat(visualizer)`: add Q10–Q12 matplotlib, seaborn, and plotly charts |
 | `98fe794` | `rishurajeshcs26` | 2026-11-29 | `feat(pipeline)`: add standalone `run_pipeline.py` CLI and generate reports |
 | `b3aa4d6` | `rishurajeshcs26` | 2026-11-29 | `docs(notebook)`: add repo-relative Q3–Q12 phases and update `requirements.txt` |
+| `a1e043e` | `rishurajeshcs26` | 2026-11-29 | `docs(readme)`: add architecture, runtime Q1–Q12 findings, and verified commit log |
+| `8e61a17` | `rishurajeshcs26` | 2026-11-29 | `feat(data)`: populate `data/raw/language_detection_17_raw.csv` with original dataset |
