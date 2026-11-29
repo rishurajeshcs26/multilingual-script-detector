@@ -378,8 +378,8 @@ class CharacterNgramIdentifier:
         if not self.language_counters:
             raise ValueError("Build language profiles first")
 
-        counter_a = self.language_counters[lang_a]
-        counter_b = self.language_counters[lang_b]
+        counter_a = self.language_counters.get(lang_a, Counter())
+        counter_b = self.language_counters.get(lang_b, Counter())
         total_a = sum(counter_a.values()) or 1
         total_b = sum(counter_b.values()) or 1
 
