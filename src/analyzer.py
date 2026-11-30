@@ -34,7 +34,6 @@ class CharacterNgramIdentifier:
         self.vocabulary = []
         self.ngram_index = {}
 
-        # Vectorized similarity and prediction state (Q4-Q5)
         self.text_vectors = None
         self.language_centroids = None
         self.cosine_similarity = None
@@ -43,10 +42,6 @@ class CharacterNgramIdentifier:
         self.confidence_scores = None
 
     def extract_ngrams(self, text):
-        """
-        Extract sliding-window character n-grams of length `self.ngram_size`
-        from `text` (lowercased) and return a Counter of frequencies.
-        """
         cleaned = str(text).lower()
         n = self.ngram_size
         if len(cleaned) < n:
@@ -54,7 +49,6 @@ class CharacterNgramIdentifier:
         return Counter(cleaned[i : i + n] for i in range(len(cleaned) - n + 1))
 
     def load_from_csv(self):
-        """Load the cleaned dataset CSV and compute character lengths."""
         df = pd.read_csv(self.file_path)
         required = {"Text", "Language"}
         if not required.issubset(df.columns):
@@ -69,10 +63,6 @@ class CharacterNgramIdentifier:
         return self.data
 
     def build_language_profiles(self, top_n=300):
-        """
-        Build per-language n-gram frequency profiles keeping the top `top_n`
-        most frequent n-grams per language. Raises ValueError if top_n < 10.
-        """
         if top_n < 10:
             raise ValueError("top_n must be at least 10")
         if self.data is None:
@@ -81,7 +71,6 @@ class CharacterNgramIdentifier:
         self.language_counters = {}
         self.language_profiles = {}
 
-        # Precompute per-text n-gram counters once for reuse in Q4
         self._text_counters = [self.extract_ngrams(t) for t in self.data["Text"]]
 
         self.languages = sorted(self.data["Language"].unique())
@@ -102,7 +91,6 @@ class CharacterNgramIdentifier:
         return self.language_profiles
 
     def summary_report(self):
-        """Print and return a structured summary of loaded data and profiles (Q3)."""
         if self.data is None:
             raise ValueError("Please load the dataset first")
         if not self.language_profiles:
@@ -126,11 +114,6 @@ class CharacterNgramIdentifier:
         return summary
 
     def compute_cosine_similarity(self):
-        """
-        Q4: Vectorize texts and language centroids into NumPy arrays, compute
-        cosine similarity using two equivalent vectorized formulations, and
-        verify equivalence with np.allclose().
-        """
         if not self.language_profiles:
             raise ValueError("Build language profiles before computing similarity")
 
@@ -155,7 +138,6 @@ class CharacterNgramIdentifier:
         text_norms = np.linalg.norm(text_vectors, axis=1, keepdims=True)
         centroid_norms = np.linalg.norm(language_centroids, axis=1, keepdims=True)
 
-        # Formulation 1: raw dot product divided by norm outer product
         dot_products = np.dot(text_vectors, language_centroids.T)
         denominator = text_norms * centroid_norms.T
         cosine_similarity = np.divide(
@@ -163,12 +145,13 @@ class CharacterNgramIdentifier:
             denominator,
             out=np.zeros_like(dot_products),
             where=denominator != 0,
-        )
+        )#raw dot product divided by norm outer product
 
-        # Formulation 2: dot product of L2-normalized vectors
+        
         norm_texts = np.divide(
             text_vectors, text_norms, out=np.zeros_like(text_vectors), where=text_norms != 0
-        )
+        )#dot product of L2-normalized vectors
+
         norm_centroids = np.divide(
             language_centroids,
             centroid_norms,
@@ -207,11 +190,7 @@ class CharacterNgramIdentifier:
         }
 
     def analyze_confidence_and_dravidian_overlap(self, threshold=0.85):
-        """
-        Q5: Apply NumPy boolean masking (> threshold), compute confidence mean/std,
-        filter Dravidian languages (Malayalam, Tamil, Kannada) with & and |,
-        and analyze shared n-grams using Python sets.
-        """
+        #Q5
         if self.confidence_scores is None:
             raise ValueError("Run compute_cosine_similarity() first")
 
@@ -302,10 +281,7 @@ class CharacterNgramIdentifier:
         }
 
     def audit_language_stats(self):
-        """
-        Q7: Perform Pandas sample-count and character-length audit across
-        all 17 languages using .groupby('Language').agg() and .describe().
-        """
+        #Q7
         if self.data is None:
             raise ValueError("Load dataset first")
 
@@ -325,10 +301,6 @@ class CharacterNgramIdentifier:
         return {"by_language": grouped, "describe": overall_describe}
 
     def assign_script_family(self):
-        """
-        Assign each row a Script_Family using np.select() across Dravidian,
-        Devanagari, Latin, Cyrillic, and Arabic (with Greek mapped to Other).
-        """
         if self.data is None:
             raise ValueError("Load dataset first")
 
@@ -348,10 +320,7 @@ class CharacterNgramIdentifier:
         return self.data["Script_Family"]
 
     def build_script_pivot_table(self):
-        """
-        Q8: Build a Script Family pivot_table(margins=True) summarizing mean
-        character length and confidence score across the 5 primary script families.
-        """
+        #Q8
         if self.confidence_scores is None:
             raise ValueError("Run compute_cosine_similarity() first")
 
@@ -371,10 +340,7 @@ class CharacterNgramIdentifier:
         return pivot
 
     def find_discriminative_trigrams(self, lang_a="Malayalam", lang_b="Tamil", top_k=5):
-        """
-        Q9: Use wide-to-long pd.melt() and .nlargest(top_k) to identify the most
-        discriminative n-grams separating `lang_a` (Malayalam) and `lang_b` (Tamil).
-        """
+        #Q9
         if not self.language_counters:
             raise ValueError("Build language profiles first")
 
@@ -418,7 +384,7 @@ class CharacterNgramIdentifier:
         }
 
     def run_full_analysis(self, top_n=300):
-        """Execute Q3-Q9 end-to-end and return all computed metrics and tables."""
+        #Q3-Q9
         self.load_from_csv()
         self.build_language_profiles(top_n=top_n)
         summary = self.summary_report()
