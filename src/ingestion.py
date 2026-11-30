@@ -1,8 +1,12 @@
+<<<<<<< HEAD
 # Contributor : Salini M/salini-m-cs26
 # Reviewer : Rishu Rajesh/ rishurajeshcs26
 # Data ingestion module
 
 
+=======
+# ingestion 
+>>>>>>> origin/main
 import csv
 from datetime import datetime
 
@@ -16,8 +20,11 @@ VALID_LANGUAGES = {
 
 
 def get_rejection_reason(text, language):
+<<<<<<< HEAD
     """Return the reason a record is invalid, or None if it is valid."""
 
+=======
+>>>>>>> origin/main
     if text is None or text.strip() == "":
         return "Empty text"
 
@@ -31,8 +38,11 @@ def get_rejection_reason(text, language):
 
 
 def ingest_dataset(input_file, clean_file, audit_file):
+<<<<<<< HEAD
     """Read, validate, and export a language-detection CSV dataset."""
 
+=======
+>>>>>>> origin/main
     valid_records = []
     audit_entries = []
 
