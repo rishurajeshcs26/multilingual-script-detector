@@ -1,7 +1,12 @@
 # Contributor : Salini M/salini-m-cs26
 # Reviewer : Rishu Rajesh/ rishurajeshcs26
 # Data ingestion module
+
+
 import csv
+from datetime import datetime
+
+
 VALID_LANGUAGES = {
     "Arabic", "Danish", "Dutch", "English",
     "French", "German", "Greek", "Hindi",
@@ -11,16 +16,8 @@ VALID_LANGUAGES = {
 
 
 def get_rejection_reason(text, language):
-    """
-    Check a record and return its rejection reason.
+    """Return the reason a record is invalid, or None if it is valid."""
 
-    Args:
-        text: Input text from the dataset.
-        language: Language label of the record.
-
-    Returns:
-        A rejection reason string if invalid, otherwise None.
-    """
     if text is None or text.strip() == "":
         return "Empty text"
 
@@ -34,69 +31,96 @@ def get_rejection_reason(text, language):
 
 
 def ingest_dataset(input_file, clean_file, audit_file):
-    """
-    Read, validate, and export a language-detection CSV dataset.
+    """Read, validate, and export a language-detection CSV dataset."""
 
-    Args:
-        input_file: Path to the raw CSV file.
-        clean_file: Path for the cleaned CSV output.
-        audit_file: Path for the audit log.
-
-    Returns:
-        Dictionary containing valid and invalid record counts.
-
-    """
     valid_records = []
     audit_entries = []
 
     required_columns = {"Text", "Language"}
 
-    with open(input_file, "r", encoding="utf-8", newline="") as file:
-        reader = csv.DictReader(file)
+    try:
+        file = open(input_file, "r", encoding="utf-8", newline="")
+    except FileNotFoundError as error:
+        raise FileNotFoundError(
+            f"Input CSV file not found: {input_file}"
+        ) from error
 
-        if not required_columns.issubset(reader.fieldnames or []):
-            raise KeyError("Required CSV columns are missing")
+    with file:
+        try:
+            reader = csv.DictReader(file)
 
-        for record_number, row in enumerate(reader, start=1):
+            if not required_columns.issubset(reader.fieldnames or []):
+                raise KeyError("Required CSV columns are missing")
 
-            if row is None:
-                continue
+            for record_number, row in enumerate(reader, start=1):
 
-            text = row.get("Text")
-            language = row.get("Language")
-            if text is None or language is None:
-                reason = "Missing text or language value"
-            else:
-                reason = get_rejection_reason(text, language)
+                if row is None:
+                    continue
 
-            if reason is None:
-                valid_records.append({
-                    "Text": text,
-                    "Language": language
-                })
-            else:
-                audit_entries.append({
-                    "Record": record_number,
-                    "Language": language or "",
-                    "Text": text or "",
-                    "Reason": reason
-                })
+                if None in row:
+                    audit_entries.append({
+                        "Timestamp": datetime.now().strftime(
+                            "%Y-%m-%d %H:%M:%S"
+                        ),
+                        "Record": record_number,
+                        "Language": row.get("Language") or "",
+                        "Text": row.get("Text") or "",
+                        "Reason": "Unexpected extra column values"
+                    })
+                    continue
+
+                text = row.get("Text")
+                language = row.get("Language")
+
+                if text is None or language is None:
+                    reason = "Missing text or language value"
+                else:
+                    reason = get_rejection_reason(text, language)
+
+                if reason is None:
+                    valid_records.append({
+                        "Text": text,
+                        "Language": language
+                    })
+                else:
+                    audit_entries.append({
+                        "Timestamp": datetime.now().strftime(
+                            "%Y-%m-%d %H:%M:%S"
+                        ),
+                        "Record": record_number,
+                        "Language": language or "",
+                        "Text": text or "",
+                        "Reason": reason
+                    })
+
+        except UnicodeDecodeError:
+            audit_entries.append({
+                "Timestamp": datetime.now().strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                ),
+                "Record": "File-level",
+                "Language": "",
+                "Text": "",
+                "Reason": "Corrupted file encoding (invalid UTF-8)"
+            })
 
     with open(clean_file, "w", newline="", encoding="utf-8") as output:
         writer = csv.DictWriter(
             output,
             fieldnames=["Text", "Language"]
         )
+
         writer.writeheader()
         writer.writerows(valid_records)
 
     with open(audit_file, "w", encoding="utf-8") as output:
         for entry in audit_entries:
             output.write(
+                f"Timestamp: {entry['Timestamp']}\n"
                 f"Record: {entry['Record']}\n"
                 f"Language: {entry['Language']}\n"
                 f"Text: {entry['Text']}\n"
-                f"Reason: {entry['Reason']}\n"
+                f"Reason: {entry['Reason']}\n\n"
             )
 
     return {
