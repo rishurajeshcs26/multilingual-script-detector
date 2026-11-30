@@ -1,5 +1,4 @@
-# Contributor: Rishu Rajesh / rishurajeshcs26
-# Visualization module for Language Identification & Malayalam Script Profiler (Q10-Q12)
+# Q10-Q12
 
 import os
 import matplotlib
@@ -11,10 +10,7 @@ import plotly.express as px
 
 
 def plot_language_distribution(df, output_path):
-    """
-    Q10: Matplotlib horizontal bar chart across all 17 languages highlighting
-    Malayalam in navy blue.
-    """
+    #Q10
     counts = df["Language"].value_counts().sort_values(ascending=True)
     colors = ["navy" if lang == "Malayalam" else "#94a3b8" for lang in counts.index]
 
@@ -47,10 +43,7 @@ def plot_language_distribution(df, output_path):
 
 
 def plot_confusion_heatmap(df, languages, output_path):
-    """
-    Q11a: Annotated 17x17 Seaborn confusion matrix heatmap comparing
-    actual vs. predicted languages.
-    """
+    #Q11a
     cm = pd.crosstab(df["Language"], df["Predicted_Language"])
     cm = cm.reindex(index=languages, columns=languages, fill_value=0)
 
@@ -79,10 +72,7 @@ def plot_confusion_heatmap(df, languages, output_path):
 
 
 def plot_script_violin(df, output_path):
-    """
-    Q11b: Seaborn violin plot of character length by Script Family with
-    sns.despine().
-    """
+    #Q11b
     order = (
         df.groupby("Script_Family")["Char_Length"]
         .median()
@@ -117,10 +107,7 @@ def plot_script_violin(df, output_path):
 
 
 def build_interactive_dashboard(df, output_path):
-    """
-    Q12: Standalone interactive HTML dashboard using Plotly Express showing
-    language-level confidence probabilities, accuracy, and script family distributions.
-    """
+    #Q12
     summary = (
         df.assign(Is_Correct=(df["Language"] == df["Predicted_Language"]).astype(float))
         .groupby(["Language", "Script_Family"], as_index=False)
@@ -171,10 +158,7 @@ def build_interactive_dashboard(df, output_path):
 
 
 def generate_all_visuals(identifier, report_dir="reports"):
-    """
-    Generate all Q10-Q12 figures and the standalone interactive HTML dashboard.
-    Returns a dictionary of generated artifact paths.
-    """
+    # all Q10-Q12 figures 
     if identifier.data is None or "Predicted_Language" not in identifier.data.columns:
         raise ValueError("Run identifier.run_full_analysis() before generating visuals")
     if "Script_Family" not in identifier.data.columns:

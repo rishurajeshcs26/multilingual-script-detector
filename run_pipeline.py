@@ -1,5 +1,4 @@
 # Contributor: Rishu Rajesh / rishurajeshcs26
-# Standalone CLI pipeline entry point for Project 11:
 # Character N-Gram Language Identification & Malayalam Script Profiler
 
 import argparse
@@ -12,9 +11,8 @@ from src.visualizer import generate_all_visuals
 
 
 def parse_args():
-    """Parse CLI arguments for input CSV, processed output dir, and report dir."""
     parser = argparse.ArgumentParser(
-        description="Project 11: Character N-Gram Language Identification & Malayalam Script Profiler"
+        description="Project 11"
     )
     parser.add_argument(
         "--input",
@@ -43,7 +41,7 @@ def main():
     audit_file = os.path.join(args.output_dir, "lang_detect_audit.log")
 
     print("=" * 64)
-    print("Project 11: Multilingual Script Detector Pipeline")
+    print("Project 11")
     print("=" * 64)
 
     # Phase 1: Ingestion (Q1-Q2)
@@ -66,7 +64,7 @@ def main():
         )
         return 1
 
-    # Phase 2: Analysis & Statistical Profiling (Q3-Q9)
+    # phase 2: Q3-Q9
     print("\n[Phase 2/3] Character N-Gram Analysis & Script Profiling (Q3-Q9)...")
     identifier = CharacterNgramIdentifier(file_path=clean_file, ngram_size=3)
     results = identifier.run_full_analysis(top_n=300)
@@ -90,7 +88,7 @@ def main():
         f"(slope={ols['slope']:.6f}, intercept={ols['intercept']:.4f})"
     )
 
-    # Phase 3: Visualization & Interactive Dashboard (Q10-Q12)
+    # Phase 3: Visualization Q10-Q12
     print("\n[Phase 3/3] Generating Visualizations & Interactive Dashboard (Q10-Q12)...")
     artifacts = generate_all_visuals(identifier, report_dir=args.report_dir)
     for label, path in artifacts.items():

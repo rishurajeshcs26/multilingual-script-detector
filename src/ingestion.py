@@ -1,6 +1,4 @@
-# Contributor : Salini M/salini-m-cs26
-# Reviewer : Rishu Rajesh/ rishurajeshcs26
-# Data ingestion module
+# ingestion 
 import csv
 VALID_LANGUAGES = {
     "Arabic", "Danish", "Dutch", "English",
@@ -11,16 +9,6 @@ VALID_LANGUAGES = {
 
 
 def get_rejection_reason(text, language):
-    """
-    Check a record and return its rejection reason.
-
-    Args:
-        text: Input text from the dataset.
-        language: Language label of the record.
-
-    Returns:
-        A rejection reason string if invalid, otherwise None.
-    """
     if text is None or text.strip() == "":
         return "Empty text"
 
@@ -34,18 +22,6 @@ def get_rejection_reason(text, language):
 
 
 def ingest_dataset(input_file, clean_file, audit_file):
-    """
-    Read, validate, and export a language-detection CSV dataset.
-
-    Args:
-        input_file: Path to the raw CSV file.
-        clean_file: Path for the cleaned CSV output.
-        audit_file: Path for the audit log.
-
-    Returns:
-        Dictionary containing valid and invalid record counts.
-
-    """
     valid_records = []
     audit_entries = []
 
